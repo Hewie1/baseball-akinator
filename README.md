@@ -1,11 +1,19 @@
-# MLB Higher or Lower
+# Diamond Duel
 
-A self-contained browser game that challenges players to compare MLB career batting averages.
+A responsive MLB higher-or-lower game built with HTML, CSS, JavaScript, and Web Audio.
 
-Open `index.html` directly in a browser, or serve the folder locally:
+## Run locally
+
+With Node.js installed:
 
 ```bash
-python3 -m http.server 8000
+npm start
 ```
 
-Then visit `http://localhost:8000`.
+Then open http://localhost:3000.
+
+You can also open `index.html` directly or deploy the repository root to any static host.
+
+## Deploy
+
+The project can be hosted on GitHub Pages or another static host. Upload or publish `index.html`, `styles.css`, `script.js`, and their referenced assets. `server.js` is only needed for the optional Node.js local server.

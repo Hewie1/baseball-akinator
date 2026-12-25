@@ -1,0 +1,9 @@
+{
+  "name": "diamond-duel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A baseball higher-or-lower career batting average game.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
