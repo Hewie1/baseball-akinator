@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MLB Higher or Lower</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="MLB Higher or Lower home">
+        <span class="brand-mark">MLB</span>
+        <span>HIGHER / LOWER</span>
+      </a>
+      <div class="scoreboard" aria-live="polite">
+        <span>SCORE</span>
+        <strong id="score">0</strong>
+        <span class="divider"></span>
+        <span>BEST</span>
+        <strong id="best">0</strong>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">CAREER BATTING AVERAGE</p>
+        <h1>Who has the higher average?</h1>
+        <p id="round">ROUND 1</p>
+      </section>
+
+      <section class="game" aria-label="Higher or lower batting average game">
+        <article class="player-card player-card-left" id="leftCard">
+          <div class="player-photo" id="leftPhoto">
+            <img id="leftImage" alt="" />
+            <span class="initials" id="leftInitials"></span>
+          </div>
+          <div class="card-content">
+            <p class="player-role" id="leftTeam"></p>
+            <h2 id="leftName"></h2>
+            <p class="stat-label">CAREER BATTING AVG</p>
+            <p class="stat-value" id="leftStat"></p>
+          </div>
+        </article>
+
+        <div class="versus" aria-hidden="true">VS</div>
+
+        <article class="player-card player-card-right" id="rightCard">
+          <div class="player-photo" id="rightPhoto">
+            <img id="rightImage" alt="" />
+            <span class="initials" id="rightInitials"></span>
+          </div>
+          <div class="card-content">
+            <p class="player-role" id="rightTeam"></p>
+            <h2 id="rightName"></h2>
+            <p class="stat-label">CAREER BATTING AVG</p>
+            <div class="guess-controls" id="guessControls">
+              <button class="guess-button" data-answer="higher" type="button">
+                <span>HIGHER</span>
+                <b>▲</b>
+              </button>
+              <button class="guess-button" data-answer="lower" type="button">
+                <span>LOWER</span>
+                <b>▼</b>
+              </button>
+            </div>
+            <p class="stat-value hidden" id="rightStat"></p>
+          </div>
+        </article>
+      </section>
+
+      <div class="result" id="result" role="status" aria-live="polite"></div>
+    </main>
+
+    <div class="modal-backdrop hidden" id="gameOver">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+        <p class="eyebrow">FINAL SCORE</p>
+        <h2 id="gameOverTitle">0</h2>
+        <p id="gameOverMessage"></p>
+        <button id="playAgain" type="button">PLAY AGAIN</button>
+      </section>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
