@@ -3,32 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MLB Higher or Lower</title>
+    <title>Diamond Duel — MLB Higher or Lower</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="MLB Higher or Lower home">
-        <span class="brand-mark">MLB</span>
-        <span>HIGHER / LOWER</span>
+    <header class="topbar" aria-label="Game status">
+      <a class="brand" href="#" aria-label="Diamond Duel home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44"><path d="M22 5 38 21 22 39 6 21Z"/><path d="M22 5v34M6 21h32"/><circle cx="22" cy="21" r="5"/></svg>
+        </span>
+        <span class="brand-name">DIAMOND <em>DUEL</em></span>
       </a>
       <div class="scoreboard" aria-live="polite">
-        <span>SCORE</span>
-        <strong id="score">0</strong>
-        <span class="divider"></span>
-        <span>BEST</span>
-        <strong id="best">0</strong>
+        <div class="score-item"><span>SCORE</span><strong id="score">0</strong></div>
+        <div class="score-divider"></div>
+        <div class="score-item"><span>BEST</span><strong id="best">0</strong></div>
       </div>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Turn sound off">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="soundLabel">SOUND ON</span>
+      </button>
     </header>
 
-    <main>
+    <main class="page">
       <section class="hero">
-        <p class="eyebrow">CAREER BATTING AVERAGE</p>
-        <h1>Who has the higher average?</h1>
-        <p id="round">ROUND 1</p>
+        <div class="round-pill"><span></span><p id="round">ROUND 1</p></div>
+        <h1>Who has the higher <em>average?</em></h1>
+        <p class="subtitle">Career batting average</p>
       </section>
 
       <section class="game" aria-label="Higher or lower batting average game">
@@ -38,14 +42,16 @@
             <span class="initials" id="leftInitials"></span>
           </div>
           <div class="card-content">
-            <p class="player-role" id="leftTeam"></p>
+            <p class="player-team" id="leftTeam"></p>
             <h2 id="leftName"></h2>
-            <p class="stat-label">CAREER BATTING AVG</p>
-            <p class="stat-value" id="leftStat"></p>
+            <div class="stat">
+              <span>CAREER AVG</span>
+              <strong class="stat-value" id="leftStat"></strong>
+            </div>
           </div>
         </article>
 
-        <div class="versus" aria-hidden="true">VS</div>
+        <div class="versus" aria-hidden="true"><span>VS</span></div>
 
         <article class="player-card player-card-right" id="rightCard">
           <div class="player-photo" id="rightPhoto">
@@ -53,20 +59,20 @@
             <span class="initials" id="rightInitials"></span>
           </div>
           <div class="card-content">
-            <p class="player-role" id="rightTeam"></p>
+            <p class="player-team" id="rightTeam"></p>
             <h2 id="rightName"></h2>
-            <p class="stat-label">CAREER BATTING AVG</p>
             <div class="guess-controls" id="guessControls">
               <button class="guess-button" data-answer="higher" type="button">
-                <span>HIGHER</span>
-                <b>▲</b>
+                <span class="arrow">↑</span><span>HIGHER</span>
               </button>
               <button class="guess-button" data-answer="lower" type="button">
-                <span>LOWER</span>
-                <b>▼</b>
+                <span class="arrow">↓</span><span>LOWER</span>
               </button>
             </div>
-            <p class="stat-value hidden" id="rightStat"></p>
+            <div class="stat hidden" id="rightStatWrap">
+              <span>CAREER AVG</span>
+              <strong class="stat-value" id="rightStat"></strong>
+            </div>
           </div>
         </article>
       </section>

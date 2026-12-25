@@ -45,14 +45,15 @@ const els = {
   rightInitials: document.querySelector("#rightInitials"),
   rightImage: document.querySelector("#rightImage"),
   rightStat: document.querySelector("#rightStat"),
+  rightStatWrap: document.querySelector("#rightStatWrap"),
   controls: document.querySelector("#guessControls"),
-  leftCard: document.querySelector("#leftCard"),
-  rightCard: document.querySelector("#rightCard"),
   result: document.querySelector("#result"),
   gameOver: document.querySelector("#gameOver"),
   gameOverTitle: document.querySelector("#gameOverTitle"),
   gameOverMessage: document.querySelector("#gameOverMessage"),
-  playAgain: document.querySelector("#playAgain")
+  playAgain: document.querySelector("#playAgain"),
+  soundToggle: document.querySelector("#soundToggle"),
+  soundLabel: document.querySelector("#soundLabel")
 };
 
 let deck = [];
@@ -62,6 +63,88 @@ let score = 0;
 let round = 1;
 let locked = false;
 let best = Number(localStorage.getItem("mlb-higher-lower-best") || 0);
+
+let audioContext;
+let musicTimer;
+let musicStep = 0;
+let soundEnabled = true;
+
+const musicNotes = [392, 392, 440, 392, 523, 494, 392, 392, 440, 392, 587, 523, 392, 392, 784, 659];
+
+function ensureAudio() {
+  if (!audioContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioContext = new AudioContextClass();
+  }
+  if (audioContext.state === "suspended") audioContext.resume();
+  return audioContext;
+}
+
+function tone(frequency, duration, volume = 0.035, type = "square", delay = 0) {
+  if (!soundEnabled) return;
+  const context = ensureAudio();
+  if (!context) return;
+  const start = context.currentTime + delay;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function playMusicStep() {
+  if (!soundEnabled || !audioContext || audioContext.state !== "running") return;
+  const frequency = musicNotes[musicStep % musicNotes.length];
+  tone(frequency, 0.18, 0.018, "triangle");
+  if (musicStep % 4 === 0) tone(frequency / 2, 0.32, 0.012, "triangle", 0.02);
+  musicStep += 1;
+}
+
+function startMusic() {
+  ensureAudio();
+  if (musicTimer || !soundEnabled) return;
+  musicTimer = window.setInterval(playMusicStep, 245);
+  playMusicStep();
+}
+
+function stopMusic() {
+  if (musicTimer) window.clearInterval(musicTimer);
+  musicTimer = undefined;
+}
+
+function playSfx(name) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  if (name === "correct") {
+    tone(523.25, .16, .045, "triangle");
+    tone(659.25, .18, .045, "triangle", .09);
+    tone(783.99, .22, .045, "triangle", .18);
+  } else if (name === "wrong") {
+    tone(196, .24, .04, "sawtooth");
+    tone(164.81, .32, .035, "sawtooth", .16);
+  } else if (name === "click") {
+    tone(330, .08, .025, "triangle");
+  } else if (name === "gameOver") {
+    tone(392, .22, .04, "triangle");
+    tone(311.13, .22, .04, "triangle", .18);
+    tone(261.63, .38, .045, "triangle", .36);
+  }
+}
+
+function setSound(enabled) {
+  soundEnabled = enabled;
+  els.soundToggle.setAttribute("aria-pressed", String(enabled));
+  els.soundToggle.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
+  els.soundLabel.textContent = enabled ? "SOUND ON" : "SOUND OFF";
+  if (enabled) startMusic();
+  else stopMusic();
+}
 
 function shuffle(items) {
   const copy = [...items];
@@ -163,11 +246,8 @@ function render() {
   els.rightInitials.textContent = initials(rightPlayer.name);
   setHeadshot(els.rightImage, els.rightInitials, rightPlayer);
   els.rightStat.textContent = formatAverage(rightPlayer.average);
-  els.rightStat.classList.add("hidden");
-  els.rightStat.classList.remove("revealed");
+  els.rightStatWrap.classList.add("hidden");
   els.controls.classList.remove("hidden");
-  els.controls.classList.remove("resolved");
-  els.controls.querySelectorAll("button").forEach(button => button.classList.remove("selected"));
   els.controls.querySelectorAll("button").forEach(button => {
     button.disabled = false;
   });
@@ -178,13 +258,6 @@ function render() {
   els.result.textContent = "";
   els.result.className = "result";
   locked = false;
-  els.leftCard.classList.remove("round-out");
-  els.rightCard.classList.remove("round-out");
-  els.leftCard.classList.remove("round-enter");
-  els.rightCard.classList.remove("round-enter");
-  void els.leftCard.offsetWidth;
-  els.leftCard.classList.add("round-enter");
-  els.rightCard.classList.add("round-enter");
 }
 
 function endGame() {
@@ -192,6 +265,7 @@ function endGame() {
     best = score;
     localStorage.setItem("mlb-higher-lower-best", best);
   }
+  playSfx("gameOver");
   els.best.textContent = best;
   els.gameOverTitle.textContent = score;
   els.gameOverMessage.textContent = score === 0 ? "The call didn't go your way. Try another lineup." : `You guessed ${score} batting average ${score === 1 ? "call" : "calls"} correctly.`;
@@ -204,20 +278,19 @@ function guess(answer) {
 
   const higher = rightPlayer.average > leftPlayer.average;
   const correct = (answer === "higher" && higher) || (answer === "lower" && !higher);
-  const selectedButton = els.controls.querySelector(`[data-answer="${answer}"]`);
-  selectedButton?.classList.add("selected");
   els.controls.querySelectorAll("button").forEach(button => button.disabled = true);
-  els.controls.classList.add("resolved");
-  els.rightStat.classList.remove("hidden");
-  els.rightStat.classList.add("revealed");
+  els.controls.classList.add("hidden");
+  els.rightStatWrap.classList.remove("hidden");
 
   if (correct) {
     score += 1;
     els.result.textContent = "CORRECT!";
     els.result.className = "result correct";
+    playSfx("correct");
   } else {
     els.result.textContent = "WRONG!";
     els.result.className = "result wrong";
+    playSfx("wrong");
   }
 
   els.score.textContent = score;
@@ -226,23 +299,23 @@ function guess(answer) {
       endGame();
       return;
     }
-    els.leftCard.classList.add("round-out");
-    els.rightCard.classList.add("round-out");
-    setTimeout(() => {
-      round += 1;
-      leftPlayer = rightPlayer;
-      rightPlayer = takeDifferentPlayer(leftPlayer);
-      render();
-    }, 260);
-  }, 850);
+    round += 1;
+    leftPlayer = rightPlayer;
+    rightPlayer = takeDifferentPlayer(leftPlayer);
+    render();
+  }, 1100);
 }
 
 els.controls.addEventListener("click", event => {
   const button = event.target.closest(".guess-button");
-  if (button) guess(button.dataset.answer);
+  if (button) {
+    playSfx("click");
+    guess(button.dataset.answer);
+  }
 });
 
 els.playAgain.addEventListener("click", () => {
+  playSfx("click");
   score = 0;
   round = 1;
   els.gameOver.classList.add("hidden");
@@ -251,6 +324,14 @@ els.playAgain.addEventListener("click", () => {
   rightPlayer = takeDifferentPlayer(leftPlayer);
   render();
 });
+
+els.soundToggle.addEventListener("click", () => {
+  setSound(!soundEnabled);
+});
+
+document.addEventListener("pointerdown", () => {
+  if (soundEnabled) startMusic();
+}, { once: true });
 
 resetDeck();
 leftPlayer = deck.pop();
